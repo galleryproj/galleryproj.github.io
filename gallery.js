@@ -61,7 +61,7 @@ const route = [
     ${futureTicket.repeat(11)}</div>${pages}${closeMenu}`],
   [null,'Кассир в окошке','Буду здесь, если передумаете<div class="choices"><button>К кассе</button><button>Ко входу</button></div>'],
   [null,'Билет на выставку «Мысли телефона»',`<div class="selected-ticket" role="img" aria-label="${ticketDescription.join(' ')}">${ticketArt()}</div>
-    <p>Это тестовая версия выставки.<br>Работа над уровнем продолжается</p>
+    <p>Это тестовая версия выставки<br>Работа над уровнем продолжается</p>
     <div class="ticket-actions">
       <button class="return"><span aria-hidden="true">← </span>К билетам</button>
       <button class="buy" disabled>Купить</button>
@@ -69,19 +69,45 @@ const route = [
 ];
 let step = 0, busy = false, front = scene.firstElementChild, prepared, skipTransition;
 const opening = speech.innerHTML;
+const connection = navigator.connection;
+let lightVideo = Math.max(innerWidth,innerHeight) <= 1280 ||
+  connection?.saveData || connection?.downlink < 5 ||
+  ['slow-2g','2g','3g'].includes(connection?.effectiveType);
+let ahead;
 function prepare(name) {
+  if (ahead?.dataset.clip === name) {
+    const ready = ahead;
+    ahead = null;
+    return ready;
+  }
+  if (ahead) {
+    release(ahead);
+    ahead = null;
+  }
   const v = document.createElement('video');
+  v.dataset.clip = name;
   v.muted = v.defaultMuted = v.playsInline = true;
   v.disablePictureInPicture = true;
   v.disableRemotePlayback = true;
   v.preload = 'auto';
-  v.src = 'media/' + name + '.mp4';
+  v.src = (lightVideo ? 'media/light/' : 'media/') + name + '.mp4?v=2';
   return v;
+}
+function preloadAfter(v, name) {
+  if (!name || reduced.matches || connection?.saveData) return;
+  const check = () => {
+    const ranges = v.buffered;
+    if (!ranges.length || ranges.end(ranges.length - 1) < v.duration - .1) return;
+    v.onprogress = null;
+    if (busy && !ahead) ahead = prepare(name);
+  };
+  v.onprogress = check;
+  check();
 }
 function release(el) {
   el.remove();
   if (el.tagName === 'VIDEO') {
-    el.onended = el.onerror = null;
+    el.onprogress = el.onwaiting = el.onplaying = el.onended = el.onerror = null;
     el.pause();
     el.removeAttribute('src');
     el.load();
@@ -91,10 +117,12 @@ function reveal(el, ms) {
   const old = front;
   front = el;
   el.style.opacity = 1;
-  if (ms && !reduced.matches) {
+  // Keep the previous frame underneath until the new layer has been painted.
+  if (!reduced.matches) {
+    ms = ms || 100;
     const fade = el.animate([{opacity:0},{opacity:1}],{duration:ms,easing:'ease-out'});
     fade.onfinish = () => release(old);
-  } else release(old);
+  } else requestAnimationFrame(() => requestAnimationFrame(() => release(old)));
 }
 function show(n, focus = true) {
   skipTransition = null;
@@ -141,10 +169,12 @@ function play(v, target, hall = false, fade = 0) {
     clearTimeout(timeout);
     reveal(v,fade);
     if (hall) show(1);
+    else preloadAfter(v, target === 1 ? 'hall-loop' : route[target][0]);
   }
   function fail() {
     if (done) return;
     done = true;
+    v.onprogress = null;
     skipTransition = null;
     clearTimeout(timeout);
     if (!visible) release(v);
@@ -154,11 +184,19 @@ function play(v, target, hall = false, fade = 0) {
     v.pause();
     fail();
   };
-  v.onplaying = started;
+  // "playing" can fire before a browser has composited the first video frame.
+  v.onplaying = () => {
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(started);
+    else requestAnimationFrame(() => requestAnimationFrame(started));
+  };
   v.onerror = fail;
+  v.onwaiting = () => {
+    if (visible && !done) lightVideo = true;
+  };
   v.onended = () => {
     if (done) return;
     started();
+    v.onprogress = null;
     done = true;
     if (hall) return;
     if (target === 1 && !reduced.matches) play(prepare('hall-loop'),1,true);

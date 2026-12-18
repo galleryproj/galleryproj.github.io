@@ -54,7 +54,7 @@ button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
   background:radial-gradient(ellipse 75% 47% at center,white 0%,rgba(255,255,255,.82) 38%,transparent 100%);
   opacity:.44;transition:opacity .25s ease
 }
-main:has(#speech.busy) #scene::after{opacity:0}
+main:has(#speech.busy) #scene::after{opacity:0;transition-delay:120ms}
 @media (prefers-reduced-motion:reduce){#scene::after{transition:none}}
 
 /* GalleryMaze / GalleryMira.DrawCard, scaled from the 1600 px game view. */
