@@ -1,42 +1,38 @@
 @font-face{font-family:Oranienbaum;src:url(type/Oranienbaum.ttf);font-display:swap}
 @font-face{font-family:Golos;src:url(type/GolosText.ttf);font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:#faf8f4;color:#302b29;text-align:center}
-main{
-  --frame:min(94vw,calc((100svh - max(11rem,23svh))*16/9));
-  min-height:100svh;display:flex;flex-direction:column;align-items:center;
-  padding-top:max(2.7svh,env(safe-area-inset-top));padding-bottom:env(safe-area-inset-bottom)
-}
-#scene{position:relative;width:var(--frame);aspect-ratio:16/9;isolation:isolate;overflow:hidden}
+body{margin:0;background:#faf8f4;color:#fffdf6;text-align:center;min-height:100svh;display:grid;place-items:center}
+main{position:relative;width:min(100vw,177.778svh);aspect-ratio:16/9;display:grid;align-items:end;justify-items:center;isolation:isolate}
+#scene{position:absolute;inset:0;overflow:hidden;z-index:-1}
 #scene>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 video{opacity:0}
 #speech{
-  flex:1;width:min(92vw,37em);align-content:center;padding:.65em 0 .95em;
-  font:clamp(22px,min(2.2vw,3.55svh),38px)/1.21 Oranienbaum,Georgia,serif;
-  text-wrap:balance
+  width:min(90%,31em);margin-bottom:max(7svh,env(safe-area-inset-bottom));
+  font:clamp(18px,min(2.55vw,4.52svh),54px)/1.16 Oranienbaum,Georgia,serif;
+  text-wrap:balance;text-shadow:0 1px 3px #241810,0 1px 9px #241810aa,0 0 1px #241810
 }
 h1,p{margin:0;font:inherit}
 h1{font-size:1.28em;letter-spacing:-.025em;margin-bottom:.14em}
-#speech.voice{font:400 clamp(18px,min(1.7vw,2.85svh),30px)/1.4 Golos,sans-serif;letter-spacing:-.018em}
+#speech.voice{font:400 clamp(16px,min(2vw,3.55svh),42px)/1.32 Golos,sans-serif;letter-spacing:-.018em}
 button{
   appearance:none;border:none;background:none;padding:0;margin:0;
-  color:#943c27;font:inherit;letter-spacing:inherit;cursor:pointer;
-  text-decoration:underline;text-decoration-thickness:.045em;text-underline-offset:.14em;
+  color:#fff0bd;font:inherit;letter-spacing:inherit;cursor:pointer;text-shadow:inherit;
+  text-decoration:underline;text-decoration-thickness:.055em;text-underline-offset:.14em;
   transition:color .18s
 }
-button:hover{color:#612114;text-decoration-thickness:.075em}
+button:hover{color:white;text-decoration-thickness:.09em}
 button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .choices{display:flex;justify-content:center;gap:1.7em;margin-top:.35em}
 .choices button{min-width:2em}
 #speech.busy{visibility:hidden}
+@media (max-aspect-ratio: 4/3){
+ main{width:100%;aspect-ratio:auto;min-height:min(100svh,130vw)}
+ #speech{font-size:clamp(20px,4vw,36px);margin:2em 0 max(6%,env(safe-area-inset-bottom))}
+ #speech.voice{font-size:clamp(18px,3.4vw,30px)}
+}
 @media (orientation:portrait){
-  main{--frame:100vw;padding-top:0;justify-content:center;gap:4.5svh}
-  #speech{flex:none;min-height:31svh;padding:0 0 2svh;align-content:start;width:90vw;font-size:clamp(21px,5.6vw,32px)}
-  h1{font-size:1.34em;line-height:1.08;margin-bottom:.45em}
-
+ main{min-height:100svh}
+ #speech{font-size:clamp(21px,5.7vw,34px);margin-bottom:max(9svh,env(safe-area-inset-bottom))}
+ #speech.voice{font-size:clamp(18px,4.8vw,30px)}
+ h1{font-size:1.34em;line-height:1.08;margin-bottom:.45em}
 }
-@media (max-height:540px) and (orientation:landscape){
- main{--frame:min(94vw,calc((100svh - 7rem)*16/9));padding-top:2svh}
- #speech,#speech.voice{font-size:clamp(16px,2.6vw,20px);width:94vw;padding:.3em 0;line-height:1.16}
-}
-
