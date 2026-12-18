@@ -64,7 +64,7 @@ const route = [
     <p>Это тестовая версия выставки<br>Работа над уровнем продолжается</p>
     <div class="ticket-actions">
       <button class="return"><span aria-hidden="true">← </span>К билетам</button>
-      <button class="buy" disabled>Купить</button>
+      <button class="buy">Купить</button>
     </div>${closeMenu}`]
 ];
 let step = 0, busy = false, front = scene.firstElementChild, prepared, skipTransition;
@@ -140,7 +140,7 @@ function show(n, focus = true) {
     for (const attr of ['role','aria-modal','aria-label']) speech.removeAttribute(attr);
   }
   if (!reduced.matches) speech.animate([{opacity:0},{opacity:1}],{duration:260});
-  if (focus) speech.querySelector('button').focus({preventScroll:true});
+  if (focus) speech.querySelector(n === 9 ? '.buy' : 'button').focus({preventScroll:true});
   prepared = !reduced.matches && route[n][0] ? prepare(route[n][0]) : null;
 }
 function still(n) {
@@ -212,7 +212,11 @@ speech.addEventListener('click', event => {
   if (step === 6) return show(second ? 8 : 7);
   if (step === 7) return show(button.classList.contains('available') ? 9 : 6);
   if (step === 9 && button.classList.contains('return')) return show(7);
-  if (step === 9) return;
+  if (step === 9) {
+    history.replaceState(null, '', '#tickets');
+    location.assign('game/');
+    return;
+  }
   if (step === 8 && !second) return show(6);
   busy = true;
   speech.classList.add('busy');
@@ -234,4 +238,8 @@ document.addEventListener('keydown', event => {
   if (step === 9) show(7);
   else if (step === 7 || step === 8) show(6);
 });
-show(0,false);
+if (location.hash === '#tickets') {
+  scene.firstElementChild.style.backgroundImage = 'url("media/stop-6.jpg")';
+  show(7,false);
+  history.replaceState(null, '', location.pathname + location.search);
+} else show(0,false);

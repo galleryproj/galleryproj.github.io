@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Мысли телефона — Галерея</title>
+  <style>
+    @font-face{font-family:Golos;src:url(../type/GolosText.ttf)}
+    @font-face{font-family:Jura;src:url(../type/Jura-Bold.ttf);font-weight:700}
+    body{margin:0;overflow:hidden;background:#eee7e1;color:#41313b;font:400 17px/1.4 Golos,sans-serif}
+    canvas,#load{position:fixed;inset:0;width:100%;height:100%;outline:none}
+    #load{display:grid;place-content:center;justify-items:center;text-align:center;background:#eee7e1}
+    h1{font:700 clamp(26px,4vw,42px) Jura,sans-serif;margin:0}
+    progress{appearance:none;display:block;margin:24px 0;width:min(64vw,320px);height:4px;border:0;background:#d5c9c4;color:#735459}
+    progress::-webkit-progress-bar{background:#d5c9c4}
+    progress::-webkit-progress-value{background:#735459}
+    progress::-moz-progress-bar{background:#735459}
+    p{margin:0;max-width:90vw}
+    a{color:inherit;text-underline-offset:.2em}
+    #back{position:absolute;bottom:6vh}
+    #retry{margin-top:18px}
+  </style>
+</head>
+<body>
+  <canvas tabindex="0" aria-label="Мысли телефона" id="unity-canvas"></canvas>
+  <section id="load">
+    <h1>Мысли телефона</h1>
+    <progress max="1" value="0" aria-label="Загрузка игры"></progress>
+    <p role="status">Загружаем выставку</p>
+    <a id="retry" href="./" hidden>Попробовать ещё раз</a>
+    <a id="back" href="../#tickets">← К билетам</a>
+  </section>
+  <script src="play.js"></script>
+</body>
+</html>
