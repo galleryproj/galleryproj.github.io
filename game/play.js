@@ -10,7 +10,7 @@ function fail(error) {
   retry.hidden = false;
 }
 async function loadData() {
-  const manifest = await fetch('Build/parts.json', {cache:'no-cache'});
+  const manifest = await fetch('Build/parts.json?v=room1', {cache:'no-cache'});
   if (!manifest.ok) throw Error('Missing data manifest');
   const parts = await manifest.json();
   const total = parts.reduce((bytes, part) => bytes + part.size, 0);
@@ -45,7 +45,7 @@ async function loadData() {
 async function playGame() {
   if (!document.createElement('canvas').getContext('webgl2')) throw Error('WebGL 2 unavailable');
   const script = document.createElement('script');
-  script.src = 'Build/Game.loader.js';
+  script.src = 'Build/Game.loader.js?v=room1';
   await new Promise((resolve,reject) => {
     script.onload = resolve;
     script.onerror = reject;
@@ -55,8 +55,8 @@ async function playGame() {
   await createUnityInstance(canvas, {
     dataUrl,
     cacheControl: () => 'no-store',
-    frameworkUrl: 'Build/Game.framework.js.unityweb',
-    codeUrl: 'Build/Game.wasm.unityweb',
+    frameworkUrl: 'Build/Game.framework.js.unityweb?v=room1',
+    codeUrl: 'Build/Game.wasm.unityweb?v=room1',
     companyName: 'galleryproj',
     productName: 'Мысли телефона',
     productVersion: '0.1.0',
