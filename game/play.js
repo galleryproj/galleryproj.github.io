@@ -9,7 +9,7 @@ async function playGame() {
   if (!document.createElement('canvas').getContext('webgl2')) throw Error('WebGL 2 unavailable');
 
   const script = document.createElement('script');
-  script.src = 'Build/Game.loader.js?v=worker1';
+  script.src = 'Build/Game.loader.js?v=flow2';
   const loader = new Promise((resolve,reject) => {
     script.onload = resolve;
     script.onerror = reject;

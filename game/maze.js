@@ -42,25 +42,37 @@ const mazeProgress = (() => {
   const length=trail.getTotalLength();
   trail.style.strokeDasharray=length;
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-  let target=0,current=0,frame=0,last=0;
+  // Network updates raise a soft limit. Never seek the trail to a byte count.
+  let loaded=0, shown=0, speed=0, elapsed=0, last=performance.now();
+  let finish;
+  const complete=new Promise(resolve=>{finish=resolve;});
   function paint(time) {
-    const dt=Math.min(64,time-last);
+    // Drop lost frame time during Unity compilation and background tab pauses.
+    const dt=Math.max(0,Math.min(.033,(time-last)/1000));
     last=time;
-    current=reduced.matches?target:Math.min(target,current+Math.max(.00004,(target-current)*.006)*dt);
-    trail.style.strokeDashoffset=(length-10)*(1-current);
-    frame=current<target?requestAnimationFrame(paint):0;
+    elapsed+=dt;
+    const ready=loaded===1;
+    const limit=ready?1:Math.min(.966,.095+.89*loaded);
+    const gap=Math.max(0,limit-shown);
+    const rhythm=1+.22*Math.sin(3.9*elapsed)+.13*Math.sin(7.1*elapsed+.4)+.09*Math.sin(1.7*elapsed);
+    const cruise=Math.min(.39,gap*1.25)*rhythm;
+    const requested=ready?Math.min(.48,Math.sqrt(2*gap)):cruise;
+    speed+=(requested-speed)*(1-Math.exp(-dt*(ready?8:5)));
+    shown=Math.min(limit,shown+speed*dt);
+    if(reduced.matches) shown=ready?1:0;
+    trail.style.strokeDashoffset=(length-10)*(1-shown);
+    if(shown>=1) {
+      window.removeEventListener('resize',orient);
+      requestAnimationFrame(finish);
+    } else if(svg.isConnected && !svg.style.display) {
+      requestAnimationFrame(paint);
+    }
   }
-  paint(0);
+  trail.style.strokeDashoffset=length-10;
+  requestAnimationFrame(paint);
   return value=>{
-    target=Math.min(1,Math.max(value,target));
-    svg.setAttribute('aria-valuenow',Math.floor(100*target));
-    if(!frame) frame=requestAnimationFrame(paint);
-    if(target===1) return new Promise(resolve=>{
-      function done(){
-        if(frame) requestAnimationFrame(done);
-        else { window.removeEventListener('resize',orient);resolve(); }
-      }
-      requestAnimationFrame(done);
-    });
+    loaded=Math.min(1,Math.max(value,loaded));
+    svg.setAttribute('aria-valuenow',Math.floor(100*loaded));
+    if(loaded===1) return complete;
   };
 })();
