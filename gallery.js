@@ -10,22 +10,21 @@ function ticketArt() {
   const bars = Array.from(pattern,(digit,i)=>{
     const start=x;
     x+=Number(digit);
-    return i%2 ? '' : `<rect x="${start}" width="${digit}" height="49"/>`;
+    return i%2 ? '' : `<rect x="${start}" width="${digit}" height="27"/>`;
   }).join('');
   return `<svg class="ticket" viewBox="0 0 818 254" aria-hidden="true" text-anchor="middle" fill="currentColor">
     <path d="M0 0H622Q624 12 635 13V241Q624 242 622 254H0Z" fill="#cbdced"/>
     <path d="M648 0H818V254H648Q646 242 635 241V13Q646 12 648 0" fill="#a88484"/>
     <path d="M635 18V236" stroke="var(--paper)" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round"/>
-    <path d="M18 12H234M18 18H234M401 12H617M401 18H617M18 236H617M18 242H617" stroke="currentColor" opacity=".65"/>
-    <text x="317" y="21" font-size="17">Esc — Настройки</text>
+    <path d="M18 12H617M18 18H617M18 236H617M18 242H617" stroke="currentColor" opacity=".65"/>
     <image href="media/phone-maze.png" x="21" y="65" width="188" height="124" style="filter:brightness(.24) sepia(.35) hue-rotate(295deg)"/>
     <g text-anchor="start">
       <text class="ticket-name" x="233" y="91" font-size="42">Мысли телефона</text>
       ${ticketDescription.map((line,i)=>`<text x="235" y="${133+i*28}" font-size="24">${line}</text>`).join('')}
     </g>
     <g font-size="29"><text x="727" y="68">Входной</text><text x="727" y="101">билет</text></g>
-    <g transform="translate(659 139) scale(${136/x} 1)" shape-rendering="crispEdges">${bars}</g>
-    <text x="727" y="216" font-size="20" letter-spacing="4">${ticketNumber}</text>
+    <g transform="translate(667 144) scale(${120/x} 1)">${bars}</g>
+    <text x="727" y="196" font-size="17" letter-spacing="4">${ticketNumber}</text>
   </svg>`;
 }
 const futureTicket = `<div class="future-ticket">
@@ -33,6 +32,12 @@ const futureTicket = `<div class="future-ticket">
     <path d="M2 2H621a14 14 0 0 0 28 0H816V252H649a14 14 0 0 0-28 0H2Z"/>
     <path d="M635 22V232" stroke-dasharray="5 7"/>
   </svg><span>Скоро</span></div>`;
+const closeMenu = `<button class="close" aria-label="Закрыть">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button>`;
+const pages = `<div class="pages">
+  <button disabled aria-label="Предыдущая страница"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M11 4L3 12L11 20M3 12H29"/></svg></button>
+  <button disabled aria-label="Следующая страница"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M21 4L29 12L21 20M29 12H3"/></svg></button>
+</div>`;
 const route = [
   ['01-hall','Светлый коридор галереи'],
   ['02-studio','Зал с картинами, скульптурами и посетителями',
@@ -49,12 +54,12 @@ const route = [
     'Добрый день! Хотите приобрести входной билет?<div class="choices"><button>Да</button><button>Нет</button></div>'],
   [null,'Выбор билета',`<h1>Выберите билет</h1>
     <div class="tickets"><button class="available" aria-label="Мысли телефона" aria-description="${ticketDescription.join(' ')}">${ticketArt()}</button>
-    ${futureTicket.repeat(3)}</div><button class="return">К кассе</button>`],
+    ${futureTicket.repeat(11)}</div>${pages}${closeMenu}`],
   [null,'Кассир в окошке','Буду здесь, если передумаете<div class="choices"><button>К кассе</button><button>Ко входу</button></div>'],
   [null,'Билет на выставку «Мысли телефона»',`<div class="selected-ticket">${ticketArt()}</div>
     <h1>«Мысли телефона»</h1>
     <p>Уровень проходит тестирование.<br>Вход для посетителей откроется позже</p>
-    <button class="return">К билетам</button>`]
+    <button class="return">К билетам</button>${closeMenu}`]
 ];
 let step = 0, busy = false, front = scene.firstElementChild, prepared;
 const opening = speech.innerHTML;
@@ -91,6 +96,14 @@ function show(n, focus = true) {
   scene.setAttribute('aria-label',route[n][1]);
   speech.className = ['','','narration','narration','mira','settings','voice','box-office','voice','box-office notice'][n];
   speech.innerHTML = route[n][2] || opening;
+  if (n === 7 || n === 9) {
+    speech.setAttribute('role','dialog');
+    speech.setAttribute('aria-modal','true');
+    speech.setAttribute('aria-label',route[n][1]);
+    scene.setAttribute('aria-label',route[6][1]);
+  } else {
+    for (const attr of ['role','aria-modal','aria-label']) speech.removeAttribute(attr);
+  }
   if (!reduced.matches) speech.animate([{opacity:0},{opacity:1}],{duration:260});
   if (focus) speech.querySelector('button').focus({preventScroll:true});
   prepared = !reduced.matches && route[n][0] ? prepare(route[n][0]) : null;
@@ -143,7 +156,8 @@ function play(v, target, hall = false, fade = 0) {
 }
 speech.addEventListener('click', event => {
   const button = event.target.closest('button');
-  if (busy || !button) return;
+  if (busy || !button || button.disabled) return;
+  if (button.classList.contains('close')) return show(6);
   const second = button === speech.querySelectorAll('button')[1];
   if (step === 6) return show(second ? 8 : 7);
   if (step === 7) return show(button.classList.contains('available') ? 9 : 6);
