@@ -56,3 +56,34 @@ button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 }
 main:has(#speech.busy) #scene::after{opacity:0}
 @media (prefers-reduced-motion:reduce){#scene::after{transition:none}}
+
+/* GalleryMaze / GalleryMira.DrawCard, scaled from the 1600 px game view. */
+@font-face{font-family:Jura;src:url(type/Jura-Bold.ttf);font-weight:700;font-display:swap}
+main:has(#speech.mira) #scene::after{opacity:0}
+#speech.mira,#speech.mira *{-webkit-text-stroke:0}
+#speech.mira{
+  --u:clamp(9px,1vw,1.85dvh);
+  position:relative;align-self:end;width:min(92vw,64 * var(--u));
+  margin-bottom:max(calc(2.5 * var(--u)),env(safe-area-inset-bottom));
+  padding:calc(2.3 * var(--u)) calc(2.8 * var(--u)) calc(1.65 * var(--u));
+  border-radius:calc(3.4 * var(--u)) calc(1.85 * var(--u));
+  background:#f2efed;color:#262529;box-shadow:0 .2vw .5vw #0002;
+  font:400 calc(1.75 * var(--u))/1.23 Golos,sans-serif;
+  text-align:left;text-wrap:pretty;letter-spacing:normal
+}
+#speech.mira .speaker{
+  position:absolute;left:calc(2.3 * var(--u));top:calc(-1.55 * var(--u));
+  padding:calc(.4 * var(--u)) calc(2 * var(--u));
+  border-radius:calc(1.8 * var(--u)) var(--u) calc(1.7 * var(--u)) var(--u);
+  transform:rotate(-3deg);background:#343336;color:#fff;
+  font:700 calc(1.9 * var(--u))/1.23 Jura,sans-serif
+}
+#speech.mira button{color:inherit;text-decoration:underline;text-underline-offset:.13em}
+#speech.mira button:hover{ text-decoration-thickness:.1em }
+#speech.mira button::after{content:none}
+@media (max-height:440px) and (orientation:landscape){
+  #speech.mira{--u:clamp(8px,2.2dvh,10px);width:min(92vw,80 * var(--u));margin-bottom:3dvh}
+}
+@media (max-height:630px) and (orientation:portrait){
+  #speech.mira{--u:8px;margin-bottom:2dvh}
+}
