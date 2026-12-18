@@ -43,7 +43,8 @@ const pages = `<div class="pages">
   <button disabled aria-label="Следующая страница"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M21 4L29 12L21 20M29 12H3"/></svg></button>
 </div>`;
 const route = [
-  ['01-hall','Светлый коридор галереи'],
+  ['01-hall','Светлый коридор галереи',
+    '<h1>Добро пожаловать в нашу галерею!</h1><p>Хотите <button>больше</button> о ней узнать?</p>'],
   ['02-studio','Зал с картинами, скульптурами и посетителями',
     'Здесь мы планируем организовать<br>много <button>выставочных пространств</button><br>с различными экспонатами'],
   ['03-guide','Специалист за столом с макетом лабиринта',
@@ -65,10 +66,11 @@ const route = [
     <div class="ticket-actions">
       <button class="return"><span aria-hidden="true">← </span>К билетам</button>
       <button class="buy">Купить</button>
-    </div>${closeMenu}`]
+    </div>${closeMenu}`],
+  [null,'Светлый коридор галереи',speech.innerHTML]
 ];
+const entry = route.length - 1;
 let step = 0, busy = false, front = scene.firstElementChild, prepared, skipTransition;
-const opening = speech.innerHTML;
 const connection = navigator.connection;
 let lightVideo = Math.max(innerWidth,innerHeight) <= 1280 ||
   connection?.saveData || connection?.downlink < 5 ||
@@ -129,8 +131,8 @@ function show(n, focus = true) {
   step = n;
   busy = false;
   scene.setAttribute('aria-label',route[n][1]);
-  speech.className = ['','','narration','narration','mira','settings','voice','box-office','voice','box-office notice'][n];
-  speech.innerHTML = route[n][2] || opening;
+  speech.className = ['','','narration','narration','mira','settings','voice','box-office','voice','box-office notice','entry'][n];
+  speech.innerHTML = route[n][2];
   if (n === 7 || n === 9) {
     speech.setAttribute('role','dialog');
     speech.setAttribute('aria-modal','true');
@@ -143,20 +145,20 @@ function show(n, focus = true) {
   if (focus) speech.querySelector(n === 9 ? '.buy' : 'button').focus({preventScroll:true});
   prepared = !reduced.matches && route[n][0] ? prepare(route[n][0]) : null;
 }
-function still(n) {
+function still(n, background = n) {
   const img = new Image();
   img.alt = '';
   img.onload = img.onerror = () => {
     if (img.naturalWidth) {
       const layer = document.createElement('div');
       layer.className = 'still';
-      layer.style.backgroundImage = 'url("media/stop-' + n + '.jpg")';
+      layer.style.backgroundImage = 'url("media/stop-' + background + '.jpg")';
       scene.append(layer);
       reveal(layer,120);
     }
     show(n);
   };
-  img.src = 'media/stop-' + n + '.jpg';
+  img.src = 'media/stop-' + background + '.jpg';
 }
 // Leave the last decoded frame on screen, including after the one hall performance.
 function play(v, target, hall = false, fade = 0) {
@@ -209,6 +211,11 @@ speech.addEventListener('click', event => {
   if (busy || !button || button.disabled) return;
   if (button.classList.contains('close')) return show(6);
   const second = button === speech.querySelectorAll('button')[1];
+  if (step === entry) {
+    if (!second) return show(0);
+    busy = true;
+    return still(7,6);
+  }
   if (step === 6) return show(second ? 8 : 7);
   if (step === 7) return show(button.classList.contains('available') ? 9 : 6);
   if (step === 9 && button.classList.contains('return')) return show(7);
@@ -220,9 +227,10 @@ speech.addEventListener('click', event => {
   if (step === 8 && !second) return show(6);
   busy = true;
   speech.classList.add('busy');
-  const target = step > 6 ? 0 : step + 1;
+  if (step === 8) return still(entry,0);
+  const target = step + 1;
   if (step === 1 && front.tagName === 'VIDEO') front.pause();
-  if (reduced.matches || target === 0) return still(target);
+  if (reduced.matches) return still(target);
   play(prepared || prepare(route[step][0]),target,false,step === 1 ? 180 : 0);
 });
 document.addEventListener('keydown', event => {
@@ -242,7 +250,7 @@ if (location.hash === '#tickets') {
   scene.firstElementChild.style.backgroundImage = 'url("media/stop-6.jpg")';
   show(7,false);
   history.replaceState(null, '', location.pathname + location.search);
-} else show(0,false);
+} else show(entry,false);
 
 // Give the route videos first use of the connection.
 function readyForBackgroundData() {

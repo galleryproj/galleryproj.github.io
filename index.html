@@ -7,18 +7,18 @@
   <title>Галерея</title>
   <link rel="preload" href="type/GolosText.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="media/stop-0.jpg" as="image">
-  <link rel="stylesheet" href="gallery.css?v=sharp1">
+  <link rel="stylesheet" href="gallery.css?v=entry1">
   <script defer src="game/data.js?v=flow2"></script>
-  <script defer src="gallery.js?v=worker1"></script>
+  <script defer src="gallery.js?v=entry1"></script>
 </head>
 <body>
   <main>
     <div id="scene" role="img" aria-label="Светлый коридор галереи">
       <div class="still" style="background-image:url('media/stop-0.jpg')"></div>
     </div>
-    <section id="speech" aria-live="polite" aria-atomic="true">
-      <h1>Добро пожаловать в нашу галерею!</h1>
-      <p>Хотите <button>больше</button> о ней узнать?</p>
+    <section id="speech" class="entry" aria-live="polite" aria-atomic="true">
+      <button>Я здесь впервые</button>
+      <button>Я уже всё знаю, к билетам</button>
     </section>
   </main>
 </body>
