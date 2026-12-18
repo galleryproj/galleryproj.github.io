@@ -17,10 +17,10 @@ function ticketArt(compact = false) {
     <path d="M648 0H818V254H648Q646 242 635 241V13Q646 12 648 0" fill="#a88484"/>
     <path d="M635 18V236" stroke="var(--paper)" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round"/>
     <path d="M18 12H617M18 18H617M18 236H617M18 242H617" stroke="currentColor" opacity=".65"/>
-    <image href="media/phone-maze.png" x="21" y="65" width="188" height="124" transform="${compact ? 'translate(0 -38) scale(1.3)' : 'scale(1)'}" style="filter:brightness(.24) sepia(.35) hue-rotate(295deg)"/>
-    ${compact ? `<g class="ticket-name" font-size="70">
-      <text x="445" y="112">Мысли</text>
-      <text x="445" y="190">телефона</text>
+    <image href="media/phone-maze.png" x="21" y="65" width="188" height="124" transform="${compact ? 'translate(10 -13) scale(1.1)' : 'scale(1)'}" style="filter:brightness(.24) sepia(.35) hue-rotate(295deg)"/>
+    ${compact ? `<g class="ticket-name" text-anchor="start" font-size="64">
+      <text x="275" y="111">Мысли</text>
+      <text x="275" y="179">телефона</text>
     </g>` : `
     <g text-anchor="start">
       <text class="ticket-name" x="233" y="91" font-size="42">Мысли телефона</text>
