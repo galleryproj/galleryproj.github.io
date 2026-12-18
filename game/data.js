@@ -3,9 +3,23 @@ const exhibitionData = (() => {
   const base = new URL('Build/',document.currentScript.src);
   const manifest = new URL('parts.json?v=worker1',base);
   async function parts() {
-    const response = await fetch(manifest,{cache:'no-cache'});
-    if (!response.ok) throw Error('Missing data manifest');
-    return response.json();
+    const groups = await Promise.all([manifest,new URL('runtime.json',base)].map(async url=>{
+      const response = await fetch(url,{cache:'no-cache'});
+      if (!response.ok) throw Error('Missing build manifest');
+      return response.json();
+    }));
+    return groups.flat();
+  }
+  async function unpack(blob,type) {
+    // Keep Unity's gzip fallback for browsers without native decompression.
+    if (typeof DecompressionStream !== 'undefined') {
+      try {
+        const stream = blob.stream().pipeThrough(new DecompressionStream('gzip'));
+        const result = await new Response(stream).blob();
+        return result.slice(0,result.size,type);
+      } catch { /* Unity also handles builds delivered without gzip. */ }
+    }
+    return blob;
   }
   async function storage() {
     try { return await caches.open('gallery-photos-v1'); }
@@ -58,17 +72,21 @@ const exhibitionData = (() => {
     const [files,cache] = await Promise.all([parts(),storage()]);
     const total = files.reduce((n,f)=>n+f.size,0);
     const counts = files.map(()=>0);
-    const buffers = [];
+    const buffers = [], runtime = {};
+    const queue = files.map((_,i)=>i).sort((a,b)=>Number(!!files[b].role)-Number(!!files[a].role));
     let next = 0;
     async function worker() {
       while (next < files.length) {
-        const i = next++;
+        const i = queue[next++];
         for (let attempt=0;;attempt++) {
           try {
-            buffers[i] = await read(files[i],cache,false,bytes=>{
+            const file = await read(files[i],cache,false,bytes=>{
               counts[i] = bytes;
               report(counts.reduce((a,b)=>a+b,0)/total);
             });
+            const role = files[i].role;
+            if (role) runtime[role] = unpack(file,role==='code'?'application/wasm':'text/javascript');
+            else buffers[i] = file;
             break;
           } catch (error) {
             if (attempt===2) throw error;
@@ -82,7 +100,14 @@ const exhibitionData = (() => {
       const keep = new Set(files.map(p=>new URL(p.file,base).href));
       cache.keys().then(keys=>Promise.all(keys.filter(k=>!keep.has(k.url)).map(k=>cache.delete(k)))).catch(()=>{});
     }
-    return URL.createObjectURL(new Blob(buffers,{type:'application/octet-stream'}));
+    const [data,code,framework] = await Promise.all([
+      unpack(new Blob(buffers),'application/octet-stream'),runtime.code,runtime.framework
+    ]);
+    return {
+      dataUrl:URL.createObjectURL(data),
+      codeUrl:URL.createObjectURL(code),
+      frameworkUrl:URL.createObjectURL(framework)
+    };
   }
   return {warm,load};
 })();

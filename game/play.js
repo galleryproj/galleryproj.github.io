@@ -7,19 +7,18 @@ function fail(error) {
 }
 async function playGame() {
   if (!document.createElement('canvas').getContext('webgl2')) throw Error('WebGL 2 unavailable');
+
   const script = document.createElement('script');
   script.src = 'Build/Game.loader.js?v=worker1';
-  await new Promise((resolve,reject) => {
+  const loader = new Promise((resolve,reject) => {
     script.onload = resolve;
     script.onerror = reject;
     document.head.append(script);
   });
-  const dataUrl = await exhibitionData.load(f=>mazeProgress(.82*f));
+  const [urls] = await Promise.all([exhibitionData.load(f=>mazeProgress(.91*f)),loader]);
   await createUnityInstance(canvas, {
-    dataUrl,
+    ...urls,
     cacheControl: () => 'no-store',
-    frameworkUrl: 'Build/Game.framework.js.unityweb?v=worker1',
-    codeUrl: 'Build/Game.wasm.unityweb?v=worker1',
     companyName: 'galleryproj',
     productName: 'Мысли телефона',
     productVersion: '0.1.0',
@@ -29,8 +28,8 @@ async function playGame() {
       else console.warn(text);
     }
   }, fraction => {
-    mazeProgress(.82 + .16 * fraction);
-  }).finally(() => URL.revokeObjectURL(dataUrl));
+    mazeProgress(.91 + .07 * fraction);
+  }).finally(() => Object.values(urls).forEach(url=>URL.revokeObjectURL(url)));
   await mazeProgress(1);
   load.remove();
   canvas.focus();

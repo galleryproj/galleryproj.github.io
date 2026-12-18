@@ -1,0 +1,14 @@
+[
+  {
+    "file": "Game.wasm.unityweb?v=626e24fa21148a0c",
+    "role": "code",
+    "size": 16403755,
+    "integrity": "sha256-Ym4k+iEUigw5HXxyED7loyq56mrY0rJlRLw56KB/DX4="
+  },
+  {
+    "file": "Game.framework.js.unityweb?v=9c2d2d894af5214e",
+    "role": "framework",
+    "size": 94315,
+    "integrity": "sha256-nC0tiUr1IU7WhN9p21k/x75BbaXRFV0jLztWFl3Cgp8="
+  }
+]
