@@ -62,7 +62,7 @@ main:has(#speech.busy) #scene::after{opacity:0}
 main:has(#speech.mira) #scene::after{opacity:0}
 #speech.mira,#speech.mira *{-webkit-text-stroke:0}
 #speech.mira{
-  --u:clamp(9px,1vw,1.85dvh);
+  --u:clamp(8px,min(1vw,2.1dvh),14.0625px);
   position:relative;align-self:end;width:min(92vw,64 * var(--u));
   margin-bottom:max(calc(2.5 * var(--u)),env(safe-area-inset-bottom));
   padding:calc(2.3 * var(--u)) calc(2.8 * var(--u)) calc(1.65 * var(--u));
@@ -81,9 +81,12 @@ main:has(#speech.mira) #scene::after{opacity:0}
 #speech.mira button{color:inherit;text-decoration:underline;text-underline-offset:.13em}
 #speech.mira button:hover{ text-decoration-thickness:.1em }
 #speech.mira button::after{content:none}
-@media (max-height:440px) and (orientation:landscape){
-  #speech.mira{--u:clamp(8px,2.2dvh,10px);width:min(92vw,80 * var(--u));margin-bottom:3dvh}
+@media (orientation:portrait){
+  #speech.mira{--u:clamp(9px,1.4vw,14.0625px)}
 }
 @media (max-height:630px) and (orientation:portrait){
   #speech.mira{--u:8px;margin-bottom:2dvh}
+}
+@media (min-aspect-ratio: 23/10){
+  #speech.mira{--u:clamp(8px,2dvh,14.0625px);margin-bottom:1.75dvh}
 }
