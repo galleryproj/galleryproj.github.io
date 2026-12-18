@@ -111,7 +111,7 @@ main:has(#speech.mira) #scene::after{opacity:0}
 .tickets{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
 .tickets>*{transform:rotate(-4deg)}
 .ticket,.future-ticket svg{display:block;width:100%;height:auto;pointer-events:none}
-.ticket{color:#41313b;filter:drop-shadow(0 2px 2px #32221d45)}
+.ticket{color:#41313b;box-shadow:0 2px 3px #32221d38}
 main:has(#speech.box-office) #scene::after{
   background:linear-gradient(transparent 35%,#fffaf59c 71%,#fffaf5 91%);opacity:.82
 }
