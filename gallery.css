@@ -89,8 +89,9 @@ main:has(#speech.mira) #scene::after{opacity:0}
 @media (min-aspect-ratio: 23/10){
   #speech.mira{--u:clamp(8px,2dvh,14.0625px);margin-bottom:1.75dvh}
 }
+#speech.narration{width:min(90vw,23em)}
 @media (min-width:640px) and (orientation:landscape){
-  #speech.narration{width:min(92vw,40em);font-size:clamp(14px,min(2.25vw,4.52svh),54px)}
+  #speech.narration{font-size:clamp(14px,min(2.25vw,4.52svh),54px)}
   #speech.settings .line{display:block}
 }
 
