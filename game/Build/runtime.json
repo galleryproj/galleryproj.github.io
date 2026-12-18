@@ -1,14 +1,14 @@
 [
   {
-    "file": "Game.wasm.unityweb?v=626e24fa21148a0c",
+    "file": "Game.wasm.unityweb?v=162eab62ac2efd1c",
     "role": "code",
-    "size": 16403755,
-    "integrity": "sha256-Ym4k+iEUigw5HXxyED7loyq56mrY0rJlRLw56KB/DX4="
+    "size": 16399425,
+    "integrity": "sha256-Fi6rYqwu/Rwu28mxSNhnuSZNgW0jML1m1GGtMBBtnbE="
   },
   {
-    "file": "Game.framework.js.unityweb?v=9c2d2d894af5214e",
+    "file": "Game.framework.js.unityweb?v=3334cb0d6dd14b80",
     "role": "framework",
     "size": 94315,
-    "integrity": "sha256-nC0tiUr1IU7WhN9p21k/x75BbaXRFV0jLztWFl3Cgp8="
+    "integrity": "sha256-MzTLDW3RS4DI3Y4D0pwVu1L3F9szzckqXFraS9DWRrY="
   }
 ]

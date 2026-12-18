@@ -1,9 +1,9 @@
 // Both pages use the same content-addressed, integrity-checked chunks.
 const exhibitionData = (() => {
   const base = new URL('Build/',document.currentScript.src);
-  const manifest = new URL('parts.json?v=flow2',base);
+  const manifest = new URL('parts.json?v=card1',base);
   async function parts() {
-    const groups = await Promise.all([manifest,new URL('runtime.json?v=flow2',base)].map(async url=>{
+    const groups = await Promise.all([manifest,new URL('runtime.json?v=card1',base)].map(async url=>{
       const response = await fetch(url,{cache:'no-cache'});
       if (!response.ok) throw Error('Missing build manifest');
       return response.json();
