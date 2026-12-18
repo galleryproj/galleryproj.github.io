@@ -34,7 +34,7 @@ button:hover::after{height:.09em}
 button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .choices{display:flex;justify-content:center;gap:1.7em;margin-top:.35em}
 .choices button{min-width:2em}
-#speech.entry{display:grid;justify-items:center;gap:.65em;font-size:min(6.6vw,5.25svh,54px)}
+#speech.entry{display:grid;justify-items:center;gap:1.6em;font-size:min(6.6vw,5.25svh,54px)}
 #speech.busy{visibility:hidden}
 @media (max-aspect-ratio: 4/3){
  #speech{font-size:clamp(20px,4vw,36px)}
