@@ -120,7 +120,9 @@ main:has(#speech.box-office) #scene::after{
 .ticket-name{font-family:Jura,sans-serif;font-weight:700}
 .box-office button{color:inherit}
 .box-office button::after{content:none}
-.box-office .return{padding:.45em .7em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.ticket-actions{display:flex;justify-content:space-between;width:min(100%,60dvh,400px)}
+.ticket-actions button{padding:.45em 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.ticket-actions .buy:disabled{cursor:default;color:#706762}
 .box-office .return:hover,.box-office .close:hover{color:#724b50}
 .available{width:100%;display:block}
 .available:focus-visible{outline-offset:4px}

@@ -4,7 +4,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // Code 128 C: start, three 00 pairs, checksum (105 % 103), stop.
 const ticketNumber = '000000';
 const ticketDescription = ['Выставка-лабиринт из', 'фотографий, скриншотов', 'и мемов с одного телефона'];
-function ticketArt() {
+function ticketArt(compact = false) {
   const pattern = '211232' + '212222'.repeat(ticketNumber.length / 2) + '222221' + '2331112';
   let x=0;
   const bars = Array.from(pattern,(digit,i)=>{
@@ -17,11 +17,15 @@ function ticketArt() {
     <path d="M648 0H818V254H648Q646 242 635 241V13Q646 12 648 0" fill="#a88484"/>
     <path d="M635 18V236" stroke="var(--paper)" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round"/>
     <path d="M18 12H617M18 18H617M18 236H617M18 242H617" stroke="currentColor" opacity=".65"/>
-    <image href="media/phone-maze.png" x="21" y="65" width="188" height="124" style="filter:brightness(.24) sepia(.35) hue-rotate(295deg)"/>
+    <image href="media/phone-maze.png" x="21" y="65" width="188" height="124" transform="${compact ? 'translate(0 -38) scale(1.3)' : 'scale(1)'}" style="filter:brightness(.24) sepia(.35) hue-rotate(295deg)"/>
+    ${compact ? `<g class="ticket-name" font-size="70">
+      <text x="445" y="112">Мысли</text>
+      <text x="445" y="190">телефона</text>
+    </g>` : `
     <g text-anchor="start">
       <text class="ticket-name" x="233" y="91" font-size="42">Мысли телефона</text>
       ${ticketDescription.map((line,i)=>`<text x="235" y="${133+i*28}" font-size="24">${line}</text>`).join('')}
-    </g>
+    </g>`}
     <g font-size="29"><text x="727" y="68">Входной</text><text x="727" y="101">билет</text></g>
     <g transform="translate(667 144) scale(${120/x} 1)">${bars}</g>
     <text x="727" y="196" font-size="17" letter-spacing="4">${ticketNumber}</text>
@@ -53,15 +57,17 @@ const route = [
   [null,'Кассир в окошке',
     'Добрый день! Хотите приобрести входной билет?<div class="choices"><button>Да</button><button>Нет</button></div>'],
   [null,'Выбор билета',`<h1>Выберите билет</h1>
-    <div class="tickets"><button class="available" aria-label="Мысли телефона" aria-description="${ticketDescription.join(' ')}">${ticketArt()}</button>
+    <div class="tickets"><button class="available" aria-label="Мысли телефона">${ticketArt(true)}</button>
     ${futureTicket.repeat(11)}</div>${pages}${closeMenu}`],
   [null,'Кассир в окошке','Буду здесь, если передумаете<div class="choices"><button>К кассе</button><button>Ко входу</button></div>'],
-  [null,'Билет на выставку «Мысли телефона»',`<div class="selected-ticket">${ticketArt()}</div>
-    <h1>«Мысли телефона»</h1>
-    <p>Уровень проходит тестирование.<br>Вход для посетителей откроется позже</p>
-    <button class="return">К билетам</button>${closeMenu}`]
+  [null,'Билет на выставку «Мысли телефона»',`<div class="selected-ticket" role="img" aria-label="${ticketDescription.join(' ')}">${ticketArt()}</div>
+    <p>Это тестовая версия выставки.<br>Работа над уровнем продолжается</p>
+    <div class="ticket-actions">
+      <button class="return"><span aria-hidden="true">← </span>К билетам</button>
+      <button class="buy" disabled>Купить</button>
+    </div>${closeMenu}`]
 ];
-let step = 0, busy = false, front = scene.firstElementChild, prepared;
+let step = 0, busy = false, front = scene.firstElementChild, prepared, skipTransition;
 const opening = speech.innerHTML;
 function prepare(name) {
   const v = document.createElement('video');
@@ -91,6 +97,7 @@ function reveal(el, ms) {
   } else release(old);
 }
 function show(n, focus = true) {
+  skipTransition = null;
   step = n;
   busy = false;
   scene.setAttribute('aria-label',route[n][1]);
@@ -138,10 +145,15 @@ function play(v, target, hall = false, fade = 0) {
   function fail() {
     if (done) return;
     done = true;
+    skipTransition = null;
     clearTimeout(timeout);
     if (!visible) release(v);
     if (!hall || !visible) still(target);
   }
+  skipTransition = () => {
+    v.pause();
+    fail();
+  };
   v.onplaying = started;
   v.onerror = fail;
   v.onended = () => {
@@ -161,7 +173,8 @@ speech.addEventListener('click', event => {
   const second = button === speech.querySelectorAll('button')[1];
   if (step === 6) return show(second ? 8 : 7);
   if (step === 7) return show(button.classList.contains('available') ? 9 : 6);
-  if (step === 9) return show(7);
+  if (step === 9 && button.classList.contains('return')) return show(7);
+  if (step === 9) return;
   if (step === 8 && !second) return show(6);
   busy = true;
   speech.classList.add('busy');
@@ -171,6 +184,14 @@ speech.addEventListener('click', event => {
   play(prepared || prepare(route[step][0]),target,false,step === 1 ? 180 : 0);
 });
 document.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.isComposing) {
+    event.preventDefault();
+    if (event.repeat) return;
+    if (busy) return skipTransition?.();
+    const focused = speech.querySelector('button:focus');
+    (focused || speech.querySelector('button:enabled'))?.click();
+    return;
+  }
   if (event.key !== 'Escape' || busy) return;
   if (step === 9) show(7);
   else if (step === 7 || step === 8) show(6);
