@@ -1,4 +1,3 @@
-@font-face{font-family:Oranienbaum;src:url(type/Oranienbaum.ttf);font-display:swap}
 @font-face{font-family:Golos;src:url(type/GolosText.ttf);font-display:swap}
 *{box-sizing:border-box}
 body{margin:0;background:#faf8f4;color:#fffdf6;text-align:center;min-height:100svh;display:grid;place-items:center}
@@ -8,19 +7,22 @@ main{position:relative;width:min(100vw,177.778svh);aspect-ratio:16/9;display:gri
 video{opacity:0}
 #speech{
   width:min(90%,31em);margin:0;
-  font:clamp(18px,min(2.55vw,4.52svh),54px)/1.16 Oranienbaum,Georgia,serif;
-  text-wrap:balance;text-shadow:0 0 2px #241810,0 1px 4px #241810,0 1px 10px #241810cc
+  font:400 clamp(18px,min(2.55vw,4.52svh),54px)/1.32 Golos,sans-serif;
+  text-wrap:balance;letter-spacing:-.014em;color:#fff
 }
+#speech,#speech *{-webkit-text-stroke:.07em black;paint-order:stroke fill}
 h1,p{margin:0;font:inherit}
 h1{font-size:1.28em;letter-spacing:-.025em;margin-bottom:.14em}
 #speech.voice{font:400 clamp(16px,min(2vw,3.55svh),42px)/1.32 Golos,sans-serif;letter-spacing:-.018em}
 button{
   appearance:none;border:none;background:none;padding:0;margin:0;
-  color:#fff0bd;font:inherit;letter-spacing:inherit;cursor:pointer;text-shadow:inherit;
-  text-decoration:underline;text-decoration-thickness:.055em;text-underline-offset:.14em;
-  transition:color .18s
+  color:#fff0bd;font:inherit;letter-spacing:inherit;cursor:pointer;position:relative
 }
-button:hover{color:white;text-decoration-thickness:.09em}
+button::after{
+  content:"";position:absolute;left:0;right:0;bottom:.01em;height:.06em;
+  background:currentColor;box-shadow:0 0 0 .03em black;border-radius:.04em
+}
+button:hover::after{height:.09em}
 button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .choices{display:flex;justify-content:center;gap:1.7em;margin-top:.35em}
 .choices button{min-width:2em}
@@ -36,3 +38,12 @@ button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
  #speech.voice{font-size:clamp(18px,4.8vw,30px)}
  h1{font-size:1.34em;line-height:1.08;margin-bottom:.45em}
 }
+@media (orientation:portrait){#speech:has(br){width:94%;font-size:min(5.2vw,34px)}}
+
+#scene::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 75% 47% at center,white 0%,rgba(255,255,255,.82) 38%,transparent 100%);
+  opacity:var(--lift,.26);transition:opacity .25s ease
+}
+main:has(#speech.busy) #scene::after{opacity:0}
+@media (prefers-reduced-motion:reduce){#scene::after{transition:none}}
