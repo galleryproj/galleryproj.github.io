@@ -1,7 +1,8 @@
 @font-face{font-family:Golos;src:url(type/GolosText.ttf);font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:#faf8f4;color:#fffdf6;text-align:center;min-height:100svh;display:grid;place-items:center}
-main{position:relative;width:min(100vw,177.778svh);aspect-ratio:16/9;display:grid;place-items:center;isolation:isolate}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#faf8f4;color:#fff;text-align:center}
+main{position:fixed;inset:0;height:100dvh;overflow:clip;display:grid;grid-template:100% / 100%;place-items:center;isolation:isolate}
 #scene{position:absolute;inset:0;overflow:hidden;z-index:-1}
 #scene>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 video{opacity:0}
@@ -28,22 +29,23 @@ button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .choices button{min-width:2em}
 #speech.busy{visibility:hidden}
 @media (max-aspect-ratio: 4/3){
- main{width:100%;aspect-ratio:auto;min-height:min(100svh,130vw)}
  #speech{font-size:clamp(20px,4vw,36px)}
  #speech.voice{font-size:clamp(18px,3.4vw,30px)}
 }
 @media (orientation:portrait){
- main{min-height:100svh}
  #speech{font-size:clamp(21px,5.7vw,34px)}
  #speech.voice{font-size:clamp(18px,4.8vw,30px)}
  h1{font-size:1.34em;line-height:1.08;margin-bottom:.45em}
 }
 @media (orientation:portrait){#speech:has(br){width:94%;font-size:min(5.2vw,34px)}}
+@media (max-height:420px) and (orientation:landscape){
+  #speech,#speech.voice{font-size:clamp(14px,min(3.2vw,5.6svh),21px);line-height:1.24}
+}
 
 #scene::after{
   content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 75% 47% at center,white 0%,rgba(255,255,255,.82) 38%,transparent 100%);
-  opacity:var(--lift,.26);transition:opacity .25s ease
+  opacity:.44;transition:opacity .25s ease
 }
 main:has(#speech.busy) #scene::after{opacity:0}
 @media (prefers-reduced-motion:reduce){#scene::after{transition:none}}
