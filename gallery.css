@@ -68,14 +68,14 @@ main:has(#speech.mira) #scene::after{opacity:0}
   border-radius:calc(3.4 * var(--u)) calc(1.85 * var(--u));
   background:#f2efed;color:#262529;box-shadow:0 .2vw .5vw #0002;
   font:400 calc(1.75 * var(--u))/1.23 Golos,sans-serif;
-  text-align:left;text-wrap:pretty;letter-spacing:normal
+  text-align:left;text-wrap:balance;letter-spacing:normal
 }
 #speech.mira .speaker{
   position:absolute;left:calc(2.3 * var(--u));top:calc(-1.55 * var(--u));
   padding:calc(.4 * var(--u)) calc(2 * var(--u));
   border-radius:calc(1.8 * var(--u)) var(--u) calc(1.7 * var(--u)) var(--u);
   transform:rotate(-3deg);background:#343336;color:#fff;
-  font:700 calc(1.9 * var(--u))/1.23 Golos,sans-serif
+  font:400 calc(1.9 * var(--u))/1.23 Golos,sans-serif
 }
 #speech.mira button{color:inherit;text-decoration:underline;text-underline-offset:.13em}
 #speech.mira button:hover{ text-decoration-thickness:.1em }
@@ -88,4 +88,8 @@ main:has(#speech.mira) #scene::after{opacity:0}
 }
 @media (min-aspect-ratio: 23/10){
   #speech.mira{--u:clamp(8px,2dvh,14.0625px);margin-bottom:1.75dvh}
+}
+@media (min-width:640px) and (orientation:landscape){
+  #speech.narration{width:min(92vw,40em);font-size:clamp(14px,min(2.25vw,4.52svh),54px)}
+  #speech.settings .line{display:block}
 }

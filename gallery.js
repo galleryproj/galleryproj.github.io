@@ -10,9 +10,9 @@ const route = [
   ['04-close','Мира встречает вас у мастерской',
     'Конечно, вам всегда с удовольствием поможет наш прекрасный гид – Мира. Она будет рядом, чтобы рассказать вам о работах, задать правильные вопросы и, возможно, даже подтолкнуть в <button>правильном направлении</button>'],
   ['05-follow','Мира обращается к вам',
-    '<span class="speaker">Мира</span>Игра представляет из себя языковой квест. Вы появитесь в пространстве лабиринта, и если захотите найти выход, стоит <button>прислушаться</button> к моим словам'],
+    '<span class="speaker">Мира</span>Игра представляет из себя языковой квест. Вы&nbsp;появитесь в пространстве лабиринта, и если захотите найти выход, стоит <button>прислушаться</button> к моим словам'],
   ['06-cashier','Мира у кассы',
-    'Миру можно слушать, а можно читать, это регулируется в настройках. Как их открыть, вам подскажут на <button>билете</button>'],
+    'Миру можно слушать, а можно читать, <span class="line">это регулируется в настройках.</span> Как их открыть, вам подскажут на <button>билете</button>'],
   [null,'Кассир в окошке',
     'Добрый день! Хотите приобрести входной билет?<div class="choices"><button>Да</button><button>Нет</button></div>'],
   [null,'Кассир в окошке',
@@ -52,7 +52,7 @@ function show(n, focus = true) {
   step = n;
   busy = false;
   scene.setAttribute('aria-label',route[n][1]);
-  speech.className = n === 4 ? 'mira' : n >= 6 ? 'voice' : '';
+  speech.className = ['','','narration','narration','mira','settings'][n] ?? 'voice';
   speech.innerHTML = route[n][2] || opening;
   if (!reduced.matches) speech.animate([{opacity:0},{opacity:1}],{duration:260});
   if (focus) speech.querySelector('button').focus({preventScroll:true});
