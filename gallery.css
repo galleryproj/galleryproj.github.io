@@ -100,18 +100,23 @@ main:has(#speech.mira) #scene::after{opacity:0}
 #speech.box-office{
   --paper:#f7f5f1;
   --gap:min(2.3vw,3.2dvh,30px);
-  position:relative;width:min(75vw,109dvh,960px);align-self:end;margin-bottom:4dvh;
+  position:relative;width:min(75vw,104dvh,960px);align-self:end;margin-bottom:4dvh;
   display:flex;flex-direction:column;align-items:center;
   gap:var(--gap);padding:var(--gap) calc(1.25 * var(--gap)) calc(.55 * var(--gap));
-  background:var(--paper);color:#353236;border-radius:min(2vw,18px);
-  box-shadow:0 6px 32px #38292126;
+  color:#30282a;
+
   font:400 clamp(14px,min(1.45vw,2.65dvh),18px)/1.35 Golos,sans-serif;letter-spacing:normal
 }
 .box-office h1{font-size:clamp(18px,min(2.2vw,4dvh),28px);line-height:1.15;margin:0}
 .tickets{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
 .tickets>*{transform:rotate(-4deg)}
 .ticket,.future-ticket svg{display:block;width:100%;height:auto;pointer-events:none}
-.ticket{color:#41313b}
+.ticket{color:#41313b;filter:drop-shadow(0 2px 2px #32221d45)}
+main:has(#speech.box-office) #scene::after{
+  background:linear-gradient(transparent 35%,#fffaf59c 71%,#fffaf5 91%);opacity:.82
+}
+.future-ticket path:first-child{fill:#fffaf58a}
+.box-office .close{margin-top:calc(var(--gap) - 10px);margin-right:calc(var(--gap) - 10px)}
 .ticket-name{font-family:Jura,sans-serif;font-weight:700}
 .box-office button{color:inherit}
 .box-office button::after{content:none}
@@ -121,10 +126,10 @@ main:has(#speech.mira) #scene::after{opacity:0}
 .available:focus-visible{outline-offset:4px}
 .future-ticket path{vector-effect:non-scaling-stroke;stroke-width:1px}
 .future-ticket path+path{stroke-dasharray:2 3}
-.future-ticket{position:relative;color:#a49c97}
-.future-ticket span{position:absolute;inset:0 22.4% 0 0;display:grid;place-items:center;color:#756e6b;font-size:clamp(12px,1.3vw,16px)}
+.future-ticket{position:relative;color:#564b49}
+.future-ticket span{position:absolute;inset:0 22.4% 0 0;display:grid;place-items:center;color:#443937;font-size:clamp(12px,1.3vw,16px)}
 .pages{display:flex;gap:2em}
-.pages button{color:#aaa4a1;cursor:default;width:44px}
+.pages button{color:#6b605e;cursor:default;width:44px}
 .box-office .close{position:absolute;right:4px;top:3px;width:40px;height:40px;display:grid;place-items:center}
 .close svg,.pages svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;width:1.5em;margin:auto}
 .pages svg{width:1.9em}
@@ -138,4 +143,17 @@ main:has(#speech.mira) #scene::after{opacity:0}
 @media (prefers-reduced-motion:no-preference) and (hover:hover){
   .available{transition:transform .2s ease}
   .available:hover{transform:rotate(-2deg) scale(1.06)}
+}
+@media (orientation:landscape){
+  main:has(#speech.box-office) #scene{transform:scale(1.31);transform-origin:center bottom}
+  #speech.box-office{margin-bottom:3dvh;--gap:min(2vw,2.7dvh,26px)}
+}
+@media (min-aspect-ratio:16/9){
+  main:has(#speech.box-office) #scene .still{background-position:center 68%}
+  main:has(#speech.box-office) #scene video{object-position:center 68%}
+}
+@media (prefers-reduced-motion:no-preference){
+  #scene{transition:transform .32s ease}
+  #scene .still{transition:background-position .32s ease}
+  #scene video{transition:object-position .32s ease}
 }
