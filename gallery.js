@@ -25,6 +25,7 @@ function prepare(name) {
   const v = document.createElement('video');
   v.muted = v.defaultMuted = v.playsInline = true;
   v.disablePictureInPicture = true;
+  v.disableRemotePlayback = true;
   v.preload = 'auto';
   v.src = 'media/' + name + '.mp4';
   return v;
@@ -61,7 +62,13 @@ function still(n) {
   const img = new Image();
   img.alt = '';
   img.onload = img.onerror = () => {
-    if (img.naturalWidth) { scene.append(img); reveal(img,120); }
+    if (img.naturalWidth) {
+      const layer = document.createElement('div');
+      layer.className = 'still';
+      layer.style.backgroundImage = 'url("media/stop-' + n + '.jpg")';
+      scene.append(layer);
+      reveal(layer,120);
+    }
     show(n);
   };
   img.src = 'media/stop-' + n + '.jpg';

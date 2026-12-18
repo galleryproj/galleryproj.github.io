@@ -3,8 +3,15 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:#faf8f4;color:#fff;text-align:center}
 main{position:fixed;inset:0;height:100dvh;overflow:clip;display:grid;grid-template:100% / 100%;place-items:center;isolation:isolate}
-#scene{position:absolute;inset:0;overflow:hidden;z-index:-1}
-#scene>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#scene{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none;user-select:none}
+#scene .still{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
+/* Keep media edges outside the viewport while the picture retains its full layout. */
+#scene>video{
+  --bleed:80px;
+  position:absolute;inset:calc(-1 * var(--bleed));padding:var(--bleed);
+  width:calc(100% + 2 * var(--bleed));height:calc(100% + 2 * var(--bleed));
+  object-fit:cover
+}
 video{opacity:0}
 #speech{
   width:min(90%,31em);margin:0;
