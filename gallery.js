@@ -1,24 +1,16 @@
 const scene = document.querySelector('#scene');
 const speech = document.querySelector('#speech');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-// Ticket proportions and key layout from GalleryStartMenu in GalleryMaze.
+// Code 128 C: start, three 00 pairs, checksum (105 % 103), stop.
+const ticketNumber = '000000';
+const ticketDescription = ['Выставка-лабиринт из', 'фотографий, скриншотов', 'и мемов с одного телефона'];
 function ticketArt() {
-  const keys = [
-    [[0,'Tab',1.5],[1.5,'Q'],[2.5,'W'],[3.5,'E'],[4.5,'R']],
-    [[0,'Caps',1.75],[1.75,'A'],[2.75,'S'],[3.75,'D'],[4.75,'F']]
-  ].map((row,y)=>row.map(([x,key,span=1])=>{
-    const active = ['W','A','S','D'].includes(key);
-    const width = span*44-5;
-    return `<g transform="translate(${x*44} ${y*44})">
-      <rect width="${width}" height="39" rx="3" stroke="currentColor" stroke-width="2" fill="${active?'currentColor':'none'}"/>
-      <text x="${width/2}" y="26" font-size="${span>1?16:20}" fill="${active?'#cbdced':'currentColor'}">${key}</text></g>`;
-  }).join('')).join('');
-  const pattern = '11221132111143211112121122323211111421221111121222131';
+  const pattern = '211232' + '212222'.repeat(ticketNumber.length / 2) + '222221' + '2331112';
   let x=0;
   const bars = Array.from(pattern,(digit,i)=>{
     const start=x;
     x+=Number(digit);
-    return i%2 ? '' : `<rect x="${start}" width="${digit}" height="27"/>`;
+    return i%2 ? '' : `<rect x="${start}" width="${digit}" height="49"/>`;
   }).join('');
   return `<svg class="ticket" viewBox="0 0 818 254" aria-hidden="true" text-anchor="middle" fill="currentColor">
     <path d="M0 0H622Q624 12 635 13V241Q624 242 622 254H0Z" fill="#cbdced"/>
@@ -26,18 +18,14 @@ function ticketArt() {
     <path d="M635 18V236" stroke="var(--paper)" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round"/>
     <path d="M18 12H234M18 18H234M401 12H617M401 18H617M18 236H617M18 242H617" stroke="currentColor" opacity=".65"/>
     <text x="317" y="21" font-size="17">Esc — Настройки</text>
-    <path d="M317 51V203" stroke="currentColor" opacity=".25"/>
-    <g transform="translate(35 65)">${keys}</g>
-    <g transform="translate(447 64)" fill="none" stroke="currentColor" stroke-width="3">
-      <rect x="1" y="1" width="56" height="84" rx="26"/>
-      <path d="M2 32V27Q2 2 28 2V32Z" fill="#a88484" stroke="none"/>
-      <path d="M1 33H57M29 1V33"/><rect x="26" y="11" width="6" height="14" rx="3" fill="currentColor"/>
+    <image href="media/phone-maze.png" x="21" y="65" width="188" height="124" style="filter:brightness(.24) sepia(.35) hue-rotate(295deg)"/>
+    <g text-anchor="start">
+      <text class="ticket-name" x="233" y="91" font-size="42">Мысли телефона</text>
+      ${ticketDescription.map((line,i)=>`<text x="235" y="${133+i*28}" font-size="24">${line}</text>`).join('')}
     </g>
-    <g font-size="26"><text x="158" y="193">Движение</text><text x="476" y="193">Взаимодействие</text></g>
-    <image href="media/phone-maze.png" x="665" y="19" width="124" height="82" style="filter:brightness(.24) sepia(.35) hue-rotate(295deg)"/>
-    <g class="ticket-name" font-size="24"><text x="727" y="129">Мысли</text><text x="727" y="152">телефона</text></g>
-    <g transform="translate(667 182) scale(${120/x} 1)">${bars}</g>
-    <text x="727" y="231" font-size="14">№ 000 001</text>
+    <g font-size="29"><text x="727" y="68">Входной</text><text x="727" y="101">билет</text></g>
+    <g transform="translate(659 139) scale(${136/x} 1)" shape-rendering="crispEdges">${bars}</g>
+    <text x="727" y="216" font-size="20" letter-spacing="4">${ticketNumber}</text>
   </svg>`;
 }
 const futureTicket = `<div class="future-ticket">
@@ -60,7 +48,7 @@ const route = [
   [null,'Кассир в окошке',
     'Добрый день! Хотите приобрести входной билет?<div class="choices"><button>Да</button><button>Нет</button></div>'],
   [null,'Выбор билета',`<h1>Выберите билет</h1>
-    <div class="tickets"><button class="available" aria-label="Мысли телефона">${ticketArt()}</button>
+    <div class="tickets"><button class="available" aria-label="Мысли телефона" aria-description="${ticketDescription.join(' ')}">${ticketArt()}</button>
     ${futureTicket.repeat(3)}</div><button class="return">К кассе</button>`],
   [null,'Кассир в окошке','Буду здесь, если передумаете<div class="choices"><button>К кассе</button><button>Ко входу</button></div>'],
   [null,'Билет на выставку «Мысли телефона»',`<div class="selected-ticket">${ticketArt()}</div>
