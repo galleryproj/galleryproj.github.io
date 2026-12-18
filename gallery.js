@@ -243,3 +243,12 @@ if (location.hash === '#tickets') {
   show(7,false);
   history.replaceState(null, '', location.pathname + location.search);
 } else show(0,false);
+
+// Give the route videos first use of the connection.
+function readyForBackgroundData() {
+  const buffered = video => !video || video.tagName !== 'VIDEO' ||
+    video.ended || video.error || (video.buffered.length &&
+      video.buffered.end(video.buffered.length-1) >= video.duration-.15);
+  return step>=6 || reduced.matches || (buffered(front) && buffered(prepared) && buffered(ahead));
+}
+setTimeout(()=>exhibitionData.warm(readyForBackgroundData).catch(()=>{}),800);
