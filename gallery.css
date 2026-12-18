@@ -68,7 +68,7 @@ main:has(#speech.mira) #scene::after{opacity:0}
   border-radius:calc(3.4 * var(--u)) calc(1.85 * var(--u));
   background:#f2efed;color:#262529;box-shadow:0 .2vw .5vw #0002;
   font:400 calc(1.75 * var(--u))/1.23 Golos,sans-serif;
-  text-align:left;text-wrap:balance;letter-spacing:normal
+  text-align:left;text-wrap:pretty;letter-spacing:normal
 }
 #speech.mira .speaker{
   position:absolute;left:calc(2.3 * var(--u));top:calc(-1.55 * var(--u));
