@@ -1,7 +1,7 @@
 // Both pages use the same content-addressed, integrity-checked chunks.
 const exhibitionData = (() => {
   const base = new URL('Build/',document.currentScript.src);
-  const manifest = new URL('parts.json?v=card1',base);
+  const manifest = new URL('parts.json?v=repair1',base);
   async function parts() {
     const groups = await Promise.all([manifest,new URL('runtime.json?v=card1',base)].map(async url=>{
       const response = await fetch(url,{cache:'no-cache'});
